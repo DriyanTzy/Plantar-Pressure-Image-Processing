@@ -472,27 +472,32 @@ def run_full_dataset_pipeline(data_dir: str, output_dir: str, visualize: bool = 
     print("=" * 70)
     cnn_model_path = os.path.join(output_dir, 'models', 'footnet_cnn.pt')
     eval_cnn = train_and_evaluate_footnet(valid_results, epochs=epochs, batch_size=32, save_model_path=cnn_model_path)
-    comparison_summary[f'4. FootNet CNN Val ({epochs} Ep)'] = eval_cnn['accuracy']
-    comparison_summary[f'5. FootNet CNN Ground Truth ({epochs} Ep)'] = eval_cnn['holdout_accuracy']
     
-    print_evaluation({'confusion_matrix': eval_cnn['confusion_matrix'],
-                      'metrics': eval_cnn['metrics'],
-                      'total_errors': int(eval_cnn['metrics']['total_samples'] - eval_cnn['metrics']['correct']),
-                      'error_distribution': {}},
-                     title=f"Metode 4: FootNet CNN - Validation Set ({epochs} Epochs)")
-    plot_evaluation({'confusion_matrix': eval_cnn['confusion_matrix'],
-                     'metrics': eval_cnn['metrics']},
-                    save_path=os.path.join(reports_dir, 'confusion_matrix_cnn_val.png'),
-                    title=f"Metode 4: FootNet CNN Val ({epochs} Epochs)")
-                    
-    plot_evaluation({'confusion_matrix': eval_cnn['holdout_confusion_matrix'],
-                     'metrics': eval_cnn['holdout_metrics']},
-                    save_path=os.path.join(reports_dir, 'confusion_matrix_cnn_holdout.png'),
-                    title=f"Metode 4: FootNet CNN Holdout Ground Truth ({epochs} Epochs)")
-    
-    cnn_hist_path = os.path.join(reports_dir, 'cnn_training_history.png')
-    plot_cnn_history(eval_cnn['history'], save_path=cnn_hist_path)
-    print(f"-> Grafik kurva loss & akurasi CNN tersimpan di: {cnn_hist_path}")
+    if eval_cnn.get('model') is not None and eval_cnn.get('accuracy', 0.0) > 0.0:
+        comparison_summary[f'4. FootNet CNN Val ({epochs} Ep)'] = eval_cnn['accuracy']
+        comparison_summary[f'5. FootNet CNN Ground Truth ({epochs} Ep)'] = eval_cnn['holdout_accuracy']
+        
+        print_evaluation({'confusion_matrix': eval_cnn['confusion_matrix'],
+                          'metrics': eval_cnn['metrics'],
+                          'total_errors': int(eval_cnn['metrics']['total_samples'] - eval_cnn['metrics']['correct']),
+                          'error_distribution': {}},
+                         title=f"Metode 4: FootNet CNN - Validation Set ({epochs} Epochs)")
+        plot_evaluation({'confusion_matrix': eval_cnn['confusion_matrix'],
+                         'metrics': eval_cnn['metrics']},
+                        save_path=os.path.join(reports_dir, 'confusion_matrix_cnn_val.png'),
+                        title=f"Metode 4: FootNet CNN Val ({epochs} Epochs)")
+                        
+        plot_evaluation({'confusion_matrix': eval_cnn['holdout_confusion_matrix'],
+                         'metrics': eval_cnn['holdout_metrics']},
+                        save_path=os.path.join(reports_dir, 'confusion_matrix_cnn_holdout.png'),
+                        title=f"Metode 4: FootNet CNN Holdout Ground Truth ({epochs} Epochs)")
+        
+        cnn_hist_path = os.path.join(reports_dir, 'cnn_training_history.png')
+        plot_cnn_history(eval_cnn['history'], save_path=cnn_hist_path)
+        print(f"-> Grafik kurva loss & akurasi CNN tersimpan di: {cnn_hist_path}")
+    else:
+        print("[INFO] Evaluasi CNN dilewati karena runtime PyTorch tidak aktif.")
+        print("[INFO] Melanjutkan langsung ke Solusi Final (Sistem Hybrid 5-Fold Medis)...")
     
     # F. Solusi Final: Evaluasi 5-Fold Group Cross Validation Sistem Hybrid Medis
     print("\n" + "=" * 70)

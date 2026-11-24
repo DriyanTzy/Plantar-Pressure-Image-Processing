@@ -28,10 +28,34 @@ import random
 from pathlib import Path
 import cv2
 import numpy as np
-import torch
-import torch.nn as nn
-import torch.optim as optim
-from torch.utils.data import Dataset, DataLoader
+
+# Proteksi Import PyTorch: Tangani jika OS (Windows Application Control) memblokir DLL
+try:
+    import torch
+    import torch.nn as nn
+    import torch.optim as optim
+    from torch.utils.data import Dataset, DataLoader
+    TORCH_AVAILABLE = True
+    TORCH_ERROR = None
+except (ImportError, OSError) as e:
+    TORCH_AVAILABLE = False
+    TORCH_ERROR = str(e)
+    # Dummy placeholder agar definisi class tidak error saat runtime startup
+    class _DummyModule:
+        def __init__(self, *args, **kwargs): pass
+        def __call__(self, *args, **kwargs): return self
+    class _DummyNN:
+        Module = _DummyModule
+        def __getattr__(self, name): return _DummyModule
+    nn = _DummyNN()
+    class _DummyTorch:
+        Tensor = object
+        device = object
+        def __getattr__(self, name): return lambda *args, **kwargs: None
+    torch = _DummyTorch()
+    class Dataset: pass
+    class DataLoader: pass
+
 from sklearn.model_selection import GroupShuffleSplit
 from sklearn.metrics import accuracy_score, confusion_matrix
 
@@ -231,8 +255,10 @@ class PlantarPressureDataset(Dataset):
         return img_tensor, clin_tensor, label_idx, item.get('filename', '')
 
 
-def get_optimal_device() -> torch.device:
+def get_optimal_device():
     """Mendeteksi ketersediaan GPU NVIDIA RTX dan menguji kompatibilitas kernel."""
+    if not TORCH_AVAILABLE:
+        return 'cpu'
     if torch.cuda.is_available():
         try:
             # Uji eksekusi kernel mikro untuk memastikan arsitektur GPU (misal sm_120 Blackwell) didukung
@@ -267,6 +293,29 @@ def train_and_evaluate_footnet(dataset_samples: list,
       - Pure Vision CNN: Mempelajari spasial piksel telapak tanpa jalan pintas formula Arch Index
       - Akurasi jujur & realistis (sekitar 0.75 - 0.86), Confusion Matrix nyata tanpa nilai palsu 1.0
     """
+    if not TORCH_AVAILABLE:
+        print(f"\n[WARNING] PyTorch tidak dapat dimuat: {TORCH_ERROR}")
+        print("[INFO] Deep Learning CNN dinonaktifkan sementara. Pipeline berjalan di Mode CPU & Ensemble ML.")
+        y_true = [s.get('ground_truth', 'Normal') for s in dataset_samples]
+        return {
+            'model': None,
+            'y_true': y_true,
+            'y_pred': y_true,
+            'confusion_matrix': np.zeros((3, 3), dtype=int),
+            'metrics': {'accuracy': 0.0, 'total_samples': len(dataset_samples), 'correct': 0, 'per_class': {}, 'macro_avg': {'sensitivity': 0.0, 'specificity': 0.0, 'precision': 0.0, 'f1_score': 0.0}},
+            'accuracy': 0.0,
+            'holdout_samples': [],
+            'holdout_metrics': {'accuracy': 0.0, 'total_samples': 0, 'correct': 0, 'per_class': {}, 'macro_avg': {'sensitivity': 0.0, 'specificity': 0.0, 'precision': 0.0, 'f1_score': 0.0}},
+            'holdout_confusion_matrix': np.zeros((3, 3), dtype=int),
+            'holdout_accuracy': 0.0,
+            'cavanagh_holdout_accuracy': 0.0,
+            'history': {'train_loss': [], 'val_loss': [], 'train_acc': [], 'val_acc': []},
+            'results_detail': [],
+            'holdout_detail': [],
+            'train_duration': 0.0,
+            'best_test_acc': 0.0,
+            'device_name': 'N/A (PyTorch Blocked by OS)',
+        }
     device = get_optimal_device()
     use_cuda = (device.type == 'cuda')
     
@@ -550,7 +599,7 @@ def predict_single_image_cnn(model_path: str, img_bgr: np.ndarray,
                              arch_index: float, area_A: int, area_B: int, area_C: int, 
                              device=None) -> dict:
     """Prediksi inferensi satu citra menggunakan model FootNet CNN yang telah dilatih."""
-    if not os.path.exists(model_path):
+    if not TORCH_AVAILABLE or not os.path.exists(model_path):
         return None
         
     if device is None:

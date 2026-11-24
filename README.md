@@ -4,7 +4,7 @@ Sistem skrining awal kesehatan berbasis Computer Vision dan Pengolahan Citra Dig
 
 ---
 
-## 📋 Daftar Isi
+## Daftar Isi
 1. [Latar Belakang](#latar-belakang)
 2. [Alur Pipeline Sistem](#alur-pipeline-sistem)
 3. [Struktur Proyek](#struktur-proyek)
@@ -17,12 +17,12 @@ Sistem skrining awal kesehatan berbasis Computer Vision dan Pengolahan Citra Dig
 
 ---
 
-## 🔬 Latar Belakang
+## Latar Belakang
 Kelainan struktur telapak kaki seperti *Pes Cavus* (High Arch) dan *Pes Planus* (Flat Foot) dapat mempengaruhi postur tubuh, distribusi beban saat berjalan, serta berpotensi memicu cedera muskuloskeletal (seperti *plantar fasciitis*, nyeri lutut, dan ketidakstabilan pergelangan kaki). Citra distribusi tekanan plantar (plantar pressure distribution image) menyediakan representasi visual gaya reaksi lantai yang dapat dianalisis secara kuantitatif melalui teknik pengolahan citra digital.
 
 ---
 
-## ⚙️ Alur Pipeline Sistem
+## Alur Pipeline Sistem
 
 Pipeline pemrosesan data terdiri dari 9 tahapan terintegrasi:
 
@@ -40,7 +40,7 @@ flowchart TD
 
 ---
 
-## 📁 Struktur Proyek
+## Struktur Proyek
 
 ```
 c:\Project\Image Processing\
@@ -75,7 +75,7 @@ c:\Project\Image Processing\
 
 ---
 
-## 🛠️ Instalasi dan Kebutuhan Sistem
+## Instalasi dan Kebutuhan Sistem
 
 Pastikan Anda telah memasang Python 3.10+ (atau Python 3.13).
 
@@ -92,7 +92,7 @@ Pustaka yang digunakan:
 
 ---
 
-## 🚀 Cara Penggunaan
+## Cara Penggunaan
 
 ### 1. Memilih Gambar dari Komputer Lokal (GUI File Explorer Pop-Up)
 Untuk memilih gambar telapak kaki langsung dari folder komputer menggunakan jendela Windows File Explorer:
@@ -122,7 +122,7 @@ python main.py --dataset --visualize --num_samples 5
 
 ---
 
-## 🎨 Dukungan Format Citra (Universal Footprint Support)
+## Dukungan Format Citra (Universal Footprint Support)
 Sistem sekarang mendukung berbagai jenis format input telapak kaki:
 1. **Peta Tekanan Termal / Jet Colormap**: Format sensor elektronik standar dengan latar hitam (seperti pada folder `foot_data`).
 2. **Jejak Tinta Kertas Putih (Scanned Podogram / Harris Mat)**: Latar putih terang dengan jejak tinta gelap. Sistem secara otomatis mendeteksi batas bingkai dan melakukan *auto-inversion* polaritas.
@@ -141,7 +141,7 @@ Argumen opsional:
 
 ---
 
-## 📐 Metodologi Detail
+## Metodologi Detail
 
 ### 1. Akuisisi & Inspeksi Data
 - Membaca citra format PNG (`cv2.imread`).
@@ -181,7 +181,7 @@ $$\text{Arch Index (AI)} = \frac{\text{Area}(B)}{\text{Area}(A) + \text{Area}(B)
 
 ---
 
-## 🩺 Aturan Pakar & Rekomendasi Orthotics
+## Aturan Pakar & Rekomendasi Orthotics
 
 Klasifikasi didasarkan pada standar klinis Cavanagh & Rodgers:
 
@@ -198,7 +198,7 @@ Jika $\Delta \text{AI} \ge 0.05$, sistem mengeluarkan peringatan asimetri strukt
 
 ---
 
-## 📊 Evaluasi Performa & Anti-Overfitting Architecture
+## Evaluasi Performa & Anti-Overfitting Architecture
 Sistem dilengkapi modul evaluasi otomatis terhadap dataset berlabel dan perlindungan terhadap *data leakage*:
 - **Group-Aware Splitting (GroupKFold by Base Subject ID)**:
   Mencegah citra kembar hasil augmentasi berada di set pelatihan dan pengujian sekaligus. Menghilangkan ilusi akurasi 99% akibat hafalan dataset (*data leakage*), sehingga akurasi evaluasi mencerminkan generalisasi nyata pada kaki yang belum pernah dilihat model sebelumnya.
@@ -209,13 +209,11 @@ Sistem dilengkapi modul evaluasi otomatis terhadap dataset berlabel dan perlindu
 
 ---
 
-## 📚 Credit Source Database
+## Credit Source Database
 Database original dapat diunduh di penyedia resmi: [IEEE DataPort - Foot Arches](https://ieee-dataport.org/documents/foot-arches)
 
 ---
 
-## ⚠️ Disclaimer Medis
+## Disclaimer Medis
 > **PENTING**: Sistem ini dikembangkan untuk tujuan edukasi dan skrining awal kelainan biomekanik kaki berbasis citra, **BUKAN** sebagai alat penegak diagnosis medis klinis definitif. Segala keputusan klinis dan intervensi ortopedik wajib dikonsultasikan dengan dokter spesialis ortopedi atau podiatris berlisensi.
 
-## Next Update 
-- Update pipeline hasil final confussion  matrix nya kacau sampe satu
