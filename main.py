@@ -64,6 +64,7 @@ from ml_classifier import train_and_cross_validate_ml
 from gpu_model import train_and_evaluate_footnet, predict_single_image_cnn
 from hybrid_system import (run_hybrid_5fold_cross_validation, 
                            HybridPlantarClassifier, evaluate_layer1_rule)
+from export_best_visualizations import generate_and_save_best_visualizations
 
 warnings.filterwarnings('ignore')
 
@@ -526,6 +527,12 @@ def run_full_dataset_pipeline(data_dir: str, output_dir: str, visualize: bool = 
     plot_model_comparison(comparison_summary, save_path=comp_plot_path)
     print(f"-> Grafik komparasi multi-metode tersimpan di: {comp_plot_path}")
     
+    # G. Generasi 5 Hasil Visualisasi Terbaik Terorganisir per Folder (H / N / L)
+    try:
+        generate_and_save_best_visualizations(base_dir=os.path.dirname(os.path.abspath(__file__)))
+    except Exception as e:
+        print(f"[WARN] Gagal membuat visualisasi 5 terbaik per folder: {e}")
+        
     print("\n" + "=" * 65)
     print("   SELURUH PIPELINE SELESAI DIEKSEKUSI SECARA SUKSES!")
     print(f"   Laporan & Grafik : {reports_dir}")
